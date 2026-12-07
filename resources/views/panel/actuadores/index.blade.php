@@ -84,7 +84,7 @@
                 $canManual = in_array($rol, ['admin', 'operador'], true) && $modo === 'manual' && Route::has('panel.actuadores.manual');
             @endphp
 
-            <article class="mc-pro-actuator-card {{ $on ? 'is-on' : 'is-off' }}" data-search-row data-filter="{{ $on ? 'on' : 'off' }}" data-search="{{ $search }}">
+            <article class="mc-pro-actuator-card {{ $on ? 'is-on' : 'is-off' }}" data-actuator-id="{{ $actuador->id }}" data-actuator-state-url="{{ route('panel.modulos.estado', $actuador->modulo_id) }}" data-search-row data-filter="{{ $on ? 'on' : 'off' }}" data-search="{{ $search }}">
                 <div class="mc-pro-actuator-head">
                     <span class="mc-pro-actuator-icon">
                         <i class="{{ str_contains(strtolower($actuador->nombre ?? ''), 'vent') ? 'ri-windy-line' : (str_contains(strtolower($actuador->nombre ?? ''), 'cal') ? 'ri-fire-line' : (str_contains(strtolower($actuador->nombre ?? ''), 'agua') ? 'ri-drop-line' : 'ri-toggle-line')) }}"></i>
@@ -111,11 +111,11 @@
                     </div>
                     <div>
                         <small>Reportado</small>
-                        <strong>{{ is_null($reportedOn) ? '—' : ($reportedOn ? 'ON' : 'OFF') }}</strong>
+                        <strong data-actuator-reported>{{ is_null($reportedOn) ? '—' : ($reportedOn ? 'ON' : 'OFF') }}</strong>
                     </div>
                     <div>
                         <small>Cambiado</small>
-                        <strong>{{ $actuador->cambiado_en ? \Carbon\Carbon::parse($actuador->cambiado_en)->locale('es')->diffForHumans() : '—' }}</strong>
+                        <strong data-actuator-changed>{{ $actuador->cambiado_en ? \Carbon\Carbon::parse($actuador->cambiado_en)->locale('es')->diffForHumans() : '—' }}</strong>
                     </div>
                 </div>
 

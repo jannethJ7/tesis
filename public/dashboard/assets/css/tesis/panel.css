@@ -850,7 +850,7 @@ button {
 .mc-input {
     width: 100%;
     min-height: 46px;
-    border: 1px solid rgba(var(--mc-muted-rgb), 0.281);
+    border: 1px solid rgba(155, 161, 148, 0.281);
     border-radius: 14px;
     padding: 0 15px;
     background: rgba(0, 0, 0, 0.5);

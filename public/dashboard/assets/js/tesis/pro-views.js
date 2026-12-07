@@ -34,6 +34,86 @@
             .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     }
 
+    function applyActuatorState(card, actuator) {
+        const on = Boolean(actuator.estado_deseado?.on);
+        card.classList.toggle('is-on', on);
+        card.classList.toggle('is-off', !on);
+        card.dataset.filter = on ? 'on' : 'off';
+        card.querySelectorAll('[data-mc-switch]').forEach(button => {
+            const active = (button.dataset.state === '1') === on;
+            button.classList.toggle('is-active', active);
+            button.setAttribute('aria-pressed', String(active));
+        });
+        const label = card.querySelector('[data-state-label]');
+        if (label) {
+            label.textContent = on ? 'ON' : 'OFF';
+            label.classList.toggle('is-success', on);
+            label.classList.toggle('is-muted', !on);
+        }
+        const reported = card.querySelector('[data-actuator-reported]');
+        if (reported) {
+            const value = actuator.estado_reportado?.on;
+            reported.textContent = value == null ? '—' : (value ? 'ON' : 'OFF');
+        }
+        const changed = card.querySelector('[data-actuator-changed]');
+        if (changed) {
+            const date = new Date(actuator.cambiado_en);
+            changed.textContent = actuator.cambiado_en && !Number.isNaN(date.getTime())
+                ? date.toLocaleString() : '—';
+        }
+    }
+
+    function initActuatorSync() {
+        const cards = [...document.querySelectorAll('[data-actuator-state-url]')];
+        const urls = [...new Set(cards.map(card => card.dataset.actuatorStateUrl))];
+        if (!urls.length) return;
+        let running = false;
+        let stopped = false;
+        let timer;
+
+        async function refresh() {
+            if (running || stopped) return;
+            clearTimeout(timer);
+            if (document.hidden) return;
+            running = true;
+            try {
+                await Promise.all(urls.map(async url => {
+                    // Ignore a snapshot if a local command started while it was in flight.
+                    const versions = new Map(cards.map(card => [card, card.dataset.commandVersion]));
+                    const controller = new AbortController();
+                    const timeout = setTimeout(() => controller.abort(), 8000);
+                    try {
+                        const response = await fetch(url, {
+                            headers: { Accept: 'application/json' },
+                            credentials: 'same-origin', cache: 'no-store', signal: controller.signal,
+                        });
+                        if ([401, 403, 419].includes(response.status)) stopped = true;
+                        if (!response.ok) return;
+                        const data = await response.json();
+                        if (!data.ok) return;
+                        for (const actuator of data.actuadores ?? []) {
+                            const card = cards.find(item => item.dataset.actuatorStateUrl === url
+                                && item.dataset.actuatorId === String(actuator.id));
+                            if (!card || card.dataset.commandPending === 'true'
+                                || versions.get(card) !== card.dataset.commandVersion) continue;
+                            applyActuatorState(card, actuator);
+                        }
+                    } catch (_) {
+                        // A temporary disconnection is retried without replacing the last known state.
+                    } finally {
+                        clearTimeout(timeout);
+                    }
+                }));
+            } finally {
+                running = false;
+                if (!stopped && !document.hidden) timer = setTimeout(refresh, 2000);
+            }
+        }
+        document.addEventListener('visibilitychange', refresh);
+        window.addEventListener('online', refresh);
+        refresh();
+    }
+
     function applySearch(input) {
         const target = document.querySelector(input.dataset.mcSearch);
         if (!target) return;
@@ -415,6 +495,8 @@
 
         const sw = e.target.closest('[data-mc-switch]');
         if (sw) {
+            const commandCard = sw.closest('.mc-pro-actuator-card');
+            if (sw.disabled || commandCard?.dataset.commandPending === 'true') return;
             const url = sw.dataset.url;
             const state = sw.dataset.state;
 
@@ -423,6 +505,10 @@
                 return;
             }
 
+            if (commandCard) {
+                commandCard.dataset.commandPending = 'true';
+                commandCard.dataset.commandVersion = String(Number(commandCard.dataset.commandVersion || 0) + 1);
+            }
             sw.disabled = true;
 
             try {
@@ -458,12 +544,14 @@
             } catch (err) {
                 toast(err.message || 'Error de control manual.', 'danger');
             } finally {
+                if (commandCard) commandCard.dataset.commandPending = 'false';
                 sw.disabled = false;
             }
         }
     });
 
     document.addEventListener('DOMContentLoaded', function () {
+        initActuatorSync();
         document.querySelectorAll('[data-mc-autohide]').forEach(el => {
             setTimeout(() => el.remove(), 4500);
         });

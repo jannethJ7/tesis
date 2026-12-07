@@ -16,7 +16,7 @@ const char* CLAVE_RED_WIFI = "JoSs.0926.";
 const char* URL_BASE_SERVIDOR      = "https://claveles.gytelcom.com";
 const char* MODULO_UID    = "ESP32-MOD-001";
 const char* MODULO_CODIGO = "MOD-001";
-const char* CLAVE_DISPOSITIVO    = "mc_i1hw2WhSzK4lRJxWhlb1e92PUqkf3KMirPoYVoMRSat6MH8F4avLa4sZ";
+const char* CLAVE_DISPOSITIVO    = "mc_uMByF2yQDsysvbEV2WdBxP95iQ4jpcrf35o7UubCSYfoudIdiCnHMzux";
 const bool DEPURAR_CALIBRACION_CALEFACCION = false;
 const char* VERSION_FIRMWARE    = "tesis-esp32-hibrido-2.3.1";
 
@@ -24,14 +24,14 @@ const bool MQTT_HABILITADO = true;
 const char* SERVIDOR_MQTT = "ddb1331f.ala.eu-central-1.emqxsl.com";
 const uint16_t PUERTO_MQTT = 8883;
 const char* USUARIO_MQTT = "esp32_mod001";
-const char* CLAVE_MQTT = "Esp_32_Tesis";
-const char* PREFIJO_TEMAS_MQTT = "tesis";
+const char* CLAVE_MQTT = "Esp_32_Mecacuy";
+const char* PREFIJO_TEMAS_MQTT = "mecacuy";
 
 String URL_SINCRONIZACION     = String(URL_BASE_SERVIDOR) + "/api/iot/v1/sync";
 String URL_LECTURAS = String(URL_BASE_SERVIDOR) + "/api/iot/v1/lecturas";
 String URL_CONFIRMACION      = String(URL_BASE_SERVIDOR) + "/api/iot/v1/ack";
 
-// CA publica descargada del despliegue EMQX Cloud.
+// CA EMQX Cloud.
 const char CERTIFICADO_RAIZ_MQTT[] = R"PEM(
 -----BEGIN CERTIFICATE-----
 MIIDjjCCAnagAwIBAgIQAzrx5qcRqaC7KGSxHQn65TANBgkqhkiG9w0BAQsFADBh
